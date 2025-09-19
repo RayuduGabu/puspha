@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Starry Love Letter</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Dancing Script', cursive;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+        .shooting-star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #fff;
+            box-shadow: 0 0 10px #fff;
+            animation: shoot 4s linear infinite;
+        }
+        .container {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+        }
+        .envelope {
+            width: 300px;
+            height: 200px;
+            margin: 0 auto 30px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            perspective: 1000px;
+        }
+        .envelope:hover {
+            transform: scale(1.05) rotateY(5deg);
+        }
+        .envelope-back {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #E8C6C1, #D9A8A2);
+            border-radius: 15px;
+            position: absolute;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            border: 3px solid #B07A6F;
+        }
+        .envelope-flap {
+            width: 100%;
+            height: 60%;
+            background: linear-gradient(145deg, #F8E1D9, #E8C6C1);
+            position: absolute;
+            top: 0;
+            border-radius: 15px 15px 0 0;
+            transform-origin: bottom;
+            transition: all 1s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            border: 3px solid #B07A6F;
+            border-bottom: none;
+        }
+        .envelope-heart {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5rem;
+            color: #C44569;
+            z-index: 5;
+            animation: heartbeat 2s ease-in-out infinite;
+        }
+        .opened .envelope-flap {
+            transform: rotateX(-180deg);
+        }
+        .letter {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 280px;
+            height: 240px; /* Increased height for top button */
+            background: linear-gradient(145deg, #FFF8E7, #F8E1D9);
+            border-radius: 10px;
+            opacity: 0;
+            transition: all 1s ease;
+            padding: 20px;
+            box-sizing: border-box;
+            border: 2px solid #F4C2B8;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+        }
+        .letter.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+        .letter-header {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(196, 69, 105, 0.2);
+        }
+        .next-btn {
+            background: linear-gradient(45deg, #C44569, #E91E63);
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(196, 69, 105, 0.3);
+            opacity: 0;
+            transform: translateY(-10px) scale(0.8);
+            white-space: nowrap;
+        }
+        .next-btn.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            transition: all 0.6s ease 0.4s;
+        }
+        .next-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 5px 15px rgba(196, 69, 105, 0.5);
+        }
+        .letter-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .letter-text {
+            font-size: 1.8rem;
+            color: #2C1810;
+            line-height: 1.4;
+            margin-bottom: 12px;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: all 0.7s ease;
+            flex: 0 0 auto;
+        }
+        .letter-text.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .letter-subtext {
+            font-size: 1.2rem;
+            color: #5D4037;
+            line-height: 1.5;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: all 0.7s ease 0.2s;
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            overflow: hidden;
+        }
+        .letter-subtext.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .signature {
+            position: relative;
+            left: 0;
+            font-size: 1.1rem;
+            color: #8D6E63;
+            font-style: italic;
+            text-align: right;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(133, 94, 79, 0.3);
+            opacity: 0;
+            transform: translateX(20px);
+            transition: all 0.7s ease 0.5s;
+            align-self: flex-end;
+            width: 100%;
+        }
+        .signature.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .sparkle {
+            position: absolute;
+            font-size: 1.5rem;
+            color: #FFD700;
+            animation: sparkleEffect 2s ease-out forwards;
+            pointer-events: none;
+            z-index: 20;
+        }
+        .reset-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            z-index: 20;
+        }
+        .reset-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-1px);
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        @keyframes shoot {
+            0% {
+                opacity: 1;
+                transform: translateX(-100vw) translateY(-50vh) rotate(45deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(100vw) translateY(50vh) rotate(45deg);
+            }
+        }
+        @keyframes heartbeat {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            14% { transform: translate(-50%, -50%) scale(1.3); }
+            28% { transform: translate(-50%, -50%) scale(1); }
+        }
+        @keyframes sparkleEffect {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.5) rotate(180deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0) rotate(360deg);
+            }
+        }
+        @media (max-width: 600px) {
+            .envelope {
+                width: 250px;
+                height: 160px;
+            }
+            .letter {
+                width: 230px;
+                height: 210px;
+                padding: 15px;
+            }
+            .letter-text {
+                font-size: 1.4rem;
+            }
+            .letter-subtext {
+                font-size: 1rem;
+            }
+            .signature {
+                font-size: 1rem;
+            }
+            .next-btn {
+                padding: 6px 14px;
+                font-size: 0.8rem;
+            }
+            .envelope-heart {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <button class="reset-btn" onclick="resetLetter()">✨ New Letter</button>
+        
+        <div class="envelope" id="envelope" onclick="openLetter()">
+            <div class="envelope-back"></div>
+            <div class="envelope-flap">
+                <div class="envelope-heart">💌</div>
+            </div>
+        </div>
+        
+        <div class="letter" id="letter">
+            <div class="letter-header">
+                <button class="next-btn" id="nextBtn" onclick="nextPage()">Turn the Page</button>
+            </div>
+            <div class="letter-content">
+                <div class="letter-text" id="letterText"></div>
+                <div class="letter-subtext" id="letterSubtext"></div>
+            </div>
+            <div class="signature" id="signature">Yours truly, <br><span style="color: #C44569;">Someone who smiles thinking of you</span></div>
+        </div>
+    </div>
+
+    <script>
+        const pages = [
+            {
+                main: "Hey you, ✨",
+                sub: "I've been carrying this little glow in my chest all day... and I think you put it there 💫",
+                sparkles: true
+            },
+            {
+                main: "Today was wild 🌪️",
+                sub: "But every time things got chaotic, I'd catch myself smiling... because I knew I'd get to share this moment with you later 🌙",
+                sparkles: true
+            },
+            {
+                main: "You know what's funny? 😊",
+                sub: "The universe seems to whisper your name in the spaces between my thoughts. Like it's trying to tell me something important... maybe that you're my favorite constellation 🌠",
+                sparkles: false
+            },
+            {
+                main: "Here's my little secret... 💭",
+                sub: "I made this starry letter just for you. Because sometimes words on a screen feel too ordinary for how extraordinary you make my ordinary days feel 💖",
+                sparkles: true
+            },
+            {
+                main: "P.S. You're magic ✨",
+                sub: "And I hope this tiny piece of the night sky makes you smile as much as you make my whole world sparkle. Can't wait to hear about your day too... whenever you're ready 🌟",
+                sparkles: false
+            }
+        ];
+
+        const starEmojis = ['✨', '🌟', '⭐', '💫', '🌠'];
+        let currentPage = 0;
+        let isLetterOpen = false;
+        let isTransitioning = false;
+
+        // Create animated stars background
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 3 + 's';
+                star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        function openLetter() {
+            if (isLetterOpen || isTransitioning) return;
+            
+            isTransitioning = true;
+            isLetterOpen = true;
+            
+            const envelope = document.getElementById('envelope');
+            const letter = document.getElementById('letter');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            envelope.classList.add('opened');
+            
+            setTimeout(() => {
+                showPage();
+                letter.classList.add('show');
+                nextBtn.classList.add('show');
+                
+                setTimeout(() => {
+                    isTransitioning = false;
+                }, 1000);
+            }, 1000);
+        }
+
+        function showPage() {
+            const letterText = document.getElementById('letterText');
+            const letterSubtext = document.getElementById('letterSubtext');
+            const signature = document.getElementById('signature');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            // Clear previous content and reset animations
+            letterText.textContent = '';
+            letterSubtext.textContent = '';
+            letterText.classList.remove('show');
+            letterSubtext.classList.remove('show');
+            signature.classList.remove('show');
+            
+            // Set new content
+            letterText.textContent = pages[currentPage].main;
+            letterSubtext.textContent = pages[currentPage].sub;
+            
+            // Force reflow to restart transitions
+            letterText.offsetHeight;
+            letterSubtext.offsetHeight;
+            signature.offsetHeight;
+            
+            // Show content with animations
+            setTimeout(() => {
+                letterText.classList.add('show');
+            }, 100);
+            
+            setTimeout(() => {
+                letterSubtext.classList.add('show');
+            }, 400);
+            
+            setTimeout(() => {
+                signature.classList.add('show');
+            }, 700);
+            
+            // Create sparkles if needed
+            if (pages[currentPage].sparkles) {
+                setTimeout(() => {
+                    createSparkles();
+                }, 800);
+            }
+            
+            // Update button text
+            const buttonText = currentPage === pages.length - 1 ? 'Close Letter 💌' : 'Turn the Page';
+            nextBtn.textContent = buttonText;
+        }
+
+        function createSparkles() {
+            const letter = document.getElementById('letter');
+            const rect = letter.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'sparkle';
+                    sparkle.textContent = starEmojis[Math.floor(Math.random() * starEmojis.length)];
+                    sparkle.style.left = centerX + (Math.random() - 0.5) * 100 + 'px';
+                    sparkle.style.top = centerY + (Math.random() - 0.5) * 80 + 'px';
+                    
+                    document.body.appendChild(sparkle);
+                    
+                    setTimeout(() => {
+                        if (sparkle.parentNode) {
+                            sparkle.remove();
+                        }
+                    }, 2000);
+                }, i * 150);
+            }
+        }
+
+        function nextPage() {
+            if (isTransitioning) return;
+            
+            isTransitioning = true;
+            
+            const letter = document.getElementById('letter');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            // Hide current page content (keep button visible)
+            letterText.classList.remove('show');
+            letterSubtext.classList.remove('show');
+            signature.classList.remove('show');
+            
+            if (currentPage < pages.length - 1) {
+                currentPage++;
+                console.log('Turning to page:', currentPage + 1);
+                
+                setTimeout(() => {
+                    showPage();
+                    
+                    setTimeout(() => {
+                        isTransitioning = false;
+                    }, 1000);
+                }, 500);
+            } else {
+                // Close the letter
+                setTimeout(() => {
+                    closeLetter();
+                }, 500);
+            }
+        }
+
+        function closeLetter() {
+            const envelope = document.getElementById('envelope');
+            const letter = document.getElementById('letter');
+            const nextBtn = document.getElementById('nextBtn');
+            const letterText = document.getElementById('letterText');
+            const letterSubtext = document.getElementById('letterSubtext');
+            const signature = document.getElementById('signature');
+            
+            // Hide everything
+            letter.classList.remove('show');
+            nextBtn.classList.remove('show');
+            letterText.classList.remove('show');
+            letterSubtext.classList.remove('show');
+            signature.classList.remove('show');
+            
+            setTimeout(() => {
+                envelope.classList.remove('opened');
+                isLetterOpen = false;
+                currentPage = 0;
+                isTransitioning = false;
+                
+                // Show a final sparkle effect
+                createSparkles();
+                
+                // Restart with first page after closing
+                setTimeout(() => {
+                    openLetter();
+                }, 1500);
+            }, 1000);
+        }
+
+        function resetLetter() {
+            if (isTransitioning) return;
+            
+            isTransitioning = true;
+            currentPage = 0;
+            isLetterOpen = false;
+            
+            const envelope = document.getElementById('envelope');
+            const letter = document.getElementById('letter');
+            const nextBtn = document.getElementById('nextBtn');
+            const letterText = document.getElementById('letterText');
+            const letterSubtext = document.getElementById('letterSubtext');
+            const signature = document.getElementById('signature');
+            
+            envelope.classList.remove('opened');
+            letter.classList.remove('show');
+            nextBtn.classList.remove('show');
+            letterText.classList.remove('show');
+            letterSubtext.classList.remove('show');
+            signature.classList.remove('show');
+            
+            // Clear sparkles
+            document.querySelectorAll('.sparkle').forEach(s => s.remove());
+            
+            setTimeout(() => {
+                isTransitioning = false;
+                openLetter();
+            }, 500);
+        }
+
+        // Initialize
+        createStars();
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        
+        // Auto-start after page load
+        setTimeout(() => {
+            openLetter();
+        }, 1000);
+    </script>
+</body>
+</html>
